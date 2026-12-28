@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ömer Furkan - 1 Günde Ezber Asistanı</title>
+    <title>Ömer Furkan - Kartopu Ezber Asistanı</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body {
@@ -25,7 +25,7 @@
             border: 1px solid #334155;
         }
         h1 { margin: 0 0 8px 0; color: #38bdf8; font-size: 22px; }
-        .story-map {
+        .info-box {
             background: #0f172a;
             border: 1px dashed #38bdf8;
             padding: 10px;
@@ -34,7 +34,6 @@
             color: #e2e8f0;
             margin-bottom: 12px;
         }
-        .story-map span { color: #fbbf24; font-weight: bold; }
         .progress-wrap {
             background: #0f172a;
             border-radius: 10px;
@@ -61,35 +60,13 @@
             padding: 12px;
             border-radius: 12px;
         }
-        .group-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: center;
-            margin-bottom: 15px;
-        }
-        .tab-btn {
-            background: #1e293b;
-            color: #cbd5e1;
-            border: 1px solid #475569;
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .tab-btn.active-tab {
-            background: #38bdf8;
-            color: #0f172a;
-            border-color: #38bdf8;
-            font-weight: bold;
-        }
         .speed-box { display: flex; align-items: center; gap: 8px; font-weight: bold; color: #fbbf24; font-size: 14px; }
         input[type="range"] { cursor: pointer; accent-color: #38bdf8; }
         button {
             background-color: #38bdf8;
             color: #0f172a;
             border: none;
-            padding: 9px 14px;
+            padding: 9px 13px;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
@@ -99,15 +76,19 @@
         button:hover { background-color: #0284c7; color: white; }
         button.stop-btn { background-color: #ef4444; color: white; }
         button.test-btn { background-color: #a855f7; color: white; }
+        button.chain-btn { background-color: #10b981; color: #0f172a; }
+        button.chain-btn:hover { background-color: #059669; color: white; }
+        button.reset-btn { background-color: #475569; color: white; }
         .card {
             background: #1e293b;
             border: 1px solid #334155;
             border-radius: 14px;
             padding: 16px;
             margin-bottom: 14px;
-            transition: 0.2s;
-            position: relative;
+            transition: 0.3s;
+            animation: fadeIn 0.4s ease;
         }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .card.active { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.35); }
         .card.memorized { border-color: #22c55e; background: #132a24; }
         .card-top {
@@ -116,8 +97,21 @@
             align-items: center;
             margin-bottom: 8px;
         }
-        .badge { background: #334155; color: #38bdf8; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
-        .check-label { font-size: 13px; color: #4ade80; cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: bold; }
+        .badge { background: #334155; color: #38bdf8; font-size: 12px; padding: 4px 9px; border-radius: 6px; font-weight: bold; }
+        .check-label {
+            font-size: 14px;
+            color: #4ade80;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            background: #0f172a;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid #22c55e;
+        }
+        .check-label input { width: 16px; height: 16px; cursor: pointer; accent-color: #22c55e; }
         .en-text { font-size: 19px; font-weight: bold; color: #ffffff; margin-bottom: 8px; line-height: 1.5; transition: filter 0.3s; }
         .word-span { cursor: pointer; padding: 2px 4px; border-radius: 5px; display: inline-block; }
         .word-span:hover { background-color: #38bdf8; color: #0f172a; }
@@ -127,6 +121,25 @@
         .tr-mean { font-size: 14px; color: #cbd5e1; margin-bottom: 12px; }
         .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-slow { background-color: #f59e0b; color: #0f172a; }
+        .locked-hint {
+            text-align: center;
+            padding: 15px;
+            background: #1e293b;
+            border: 1px dashed #475569;
+            border-radius: 12px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .pocket-modal {
+            display: none;
+            background: #1e293b;
+            border: 2px solid #fbbf24;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .pocket-modal h3 { margin-top: 0; color: #fbbf24; }
+        .pocket-list { padding-left: 20px; line-height: 1.8; color: #f8fafc; font-size: 15px; }
         .word-bar {
             position: fixed; bottom: 0; left: 0; width: 100%; background: #020617;
             border-top: 2px solid #f59e0b; padding: 12px 18px; display: none;
@@ -142,31 +155,44 @@
 <body>
 <div class="container">
     <header>
-        <h1>🎧 Ömer Furkan - 1 Günde Ezber Asistanı</h1>
-        <div class="story-map">
-            🧠 <strong>Hikaye Şifresi:</strong> <span>1. Tanışma</span> ➔ <span>2. İletişim</span> ➔ <span>3. Gelecek</span> ➔ <span>4. Beyin & Oyun</span> ➔ <span>5. Kapanış</span>
+        <h1>❄️ Ömer Furkan - Kartopu Ezber Asistanı</h1>
+        <div class="info-box">
+            💡 <strong>Nasıl Çalışır?</strong> Cümleyi ezberleyince sağ üstteki <strong>"Ezberledim"</strong> kutusuna tıkla, bir sonraki cümle açılsın! Yeni cümleye geçince <strong>"🔁 Baştan Buraya Kadar Oku"</strong> ile öncekileri tekrar et.
         </div>
-        <div style="font-size:13px; color:#94a3b8;">Ezber İlerlemesi: <strong id="progressText" style="color:#4ade80;">0 / 9 Cümle</strong></div>
+        <div style="font-size:13px; color:#94a3b8;">İlerleme: <strong id="progressText" style="color:#4ade80;">0 / 9 Cümle</strong></div>
         <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
         <div class="controls">
             <div class="speed-box">
                 <span>🐢 Hız: <span id="speedVal">0.7</span>x</span>
                 <input type="range" id="speedRange" min="0.4" max="1.2" step="0.1" value="0.7">
             </div>
-            <button onclick="playGroup()">▶️ Seçili Grubu Oku</button>
+            <button onclick="playUnlocked()">▶️ Açık Olanları Oku</button>
             <button class="stop-btn" onclick="stopSpeech()">⏹️ Durdur</button>
             <button class="test-btn" onclick="toggleBlur()" id="blurBtn">👁️ Ezber Testi (Gizle)</button>
+            <button style="background:#fbbf24; color:#0f172a;" onclick="togglePocket()">📄 Cep Kağıdı Şifresi</button>
+            <button class="reset-btn" onclick="resetProgress()">🔄 Sıfırla</button>
         </div>
     </header>
 
-    <div class="group-tabs">
-        <button class="tab-btn active-tab" onclick="setGroup('all', this)">📋 Tümü (1-9)</button>
-        <button class="tab-btn" onclick="setGroup('1', this)">1️⃣ 1. Tur (Cümle 1-3)</button>
-        <button class="tab-btn" onclick="setGroup('2', this)">2️⃣ 2. Tur (Cümle 4-6)</button>
-        <button class="tab-btn" onclick="setGroup('3', this)">3️⃣ 3. Tur (Cümle 7-9)</button>
+    <div class="pocket-modal" id="pocketModal">
+        <h3>📄 Okul İçin Mini Cep Kağıdı (Sadece İlk 2 Kelime)</h3>
+        <p style="font-size:13px; color:#cbd5e1; margin-top:0;">Telefonsuz tekrar için bu 9 başlangıcı küçük bir kağıda yazıp cebine koy:</p>
+        <ol class="pocket-list">
+            <li><strong>Helo tiçır...</strong> (May neym iz Ömer Furkan...)</li>
+            <li><strong>Först, lörning...</strong> (e niv lenguıc iz veri importınt...)</li>
+            <li><strong>Vi liv in...</strong> (e globıl vörld. Ven vi spik İngliş...)</li>
+            <li><strong>Vi ken meyk...</strong> (niv frends on dı internet...)</li>
+            <li><strong>Sekınd, e forin...</strong> (lenguıc iz greyt for aur fyuçır...)</li>
+            <li><strong>İf vi nov...</strong> (e lenguıc, vi ken faynd e gud cab...)</li>
+            <li><strong>Faynıli, lörning...</strong> (e lenguıc iz gud for aur breyn...)</li>
+            <li><strong>Olso, vi ken...</strong> (voç forin muvis, lisın tu müzik...)</li>
+            <li><strong>İn konklujın...</strong> (lörning forin lenguıcıs opıns meni dors...)</li>
+        </ol>
+        <button class="stop-btn" onclick="togglePocket()">Kapat</button>
     </div>
 
     <div id="cardsContainer"></div>
+    <div id="lockedHint" class="locked-hint"></div>
 </div>
 
 <div class="word-bar" id="wordBar">
@@ -216,15 +242,15 @@
         "listening": ["Lisıning", "Dinlemek"]
     };
     const sentences = [
-        { group: "1", tag: "1. Tanışma", en: "Hello teacher. My name is Ömer Furkan. Today, I want to talk about learning foreign languages.", pron: "Helo tiçır. May neym iz Ömer Furkan. Tudey, ay vant tu tolk ebaut lörning forin lenguıcıs.", tr: "Merhaba hocam. Benim adım Ömer Furkan. Bugün yabancı dil öğrenmek hakkında konuşmak istiyorum." },
-        { group: "1", tag: "2. İletişim", en: "First, learning a new language is very important for communication.", pron: "Först, lörning e niv lenguıc iz veri importınt for komünikeyşın.", tr: "İlk olarak, yeni bir dil öğrenmek iletişim için çok önemlidir." },
-        { group: "1", tag: "2. İletişim", en: "We live in a global world. When we speak English, we can talk to people from different countries.", pron: "Vi liv in e globıl vörld. Ven vi spik İngliş, vi ken tolk tu pipl from difrınt kantris.", tr: "Küresel bir dünyada yaşıyoruz. İngilizce konuştuğumuzda farklı ülkelerden insanlarla konuşabiliriz." },
-        { group: "2", tag: "2. İletişim", en: "We can make new friends on the internet or while traveling.", pron: "Vi ken meyk niv frends on dı internet or vayl trevıling.", tr: "İnternette veya seyahat ederken yeni arkadaşlar edinebiliriz." },
-        { group: "2", tag: "3. Gelecek", en: "Second, a foreign language is great for our future. Many companies want workers who can speak English.", pron: "Sekınd, e forin lenguıc iz greyt for aur fyuçır. Meni kampınis vant vörkırs hu ken spik İngliş.", tr: "İkinci olarak, yabancı dil geleceğimiz için harikadır. Birçok şirket İngilizce konuşabilen çalışanlar ister." },
-        { group: "2", tag: "3. Gelecek", en: "If we know a language, we can find a good job and earn more money. We can also study at good universities.", pron: "İf vi nov e lenguıc, vi ken faynd e gud cab end örn mor mani. Vi ken olso stadi et gud yünivörsitis.", tr: "Bir dil bilirsek iyi bir iş bulabilir ve daha çok para kazanabiliriz. Ayrıca iyi üniversitelerde okuyabiliriz." },
-        { group: "3", tag: "4. Beyin & Oyun", en: "Finally, learning a language is good for our brain. It makes our memory stronger.", pron: "Faynıli, lörning e lenguıc iz gud for aur breyn. İt meyks aur memori strongır.", tr: "Son olarak, dil öğrenmek beynimiz için iyidir. Hafızamızı güçlendirir." },
-        { group: "3", tag: "4. Beyin & Oyun", en: "Also, we can watch foreign movies, listen to music, and play video games easily.", pron: "Olso, vi ken voç forin muvis, lisın tu müzik, end pley vidyo geyms izili.", tr: "Ayrıca yabancı filmler izleyebilir, müzik dinleyebilir ve bilgisayar oyunlarını kolayca oynayabiliriz." },
-        { group: "3", tag: "5. Kapanış", en: "In conclusion, learning foreign languages opens many doors in life. Thank you for listening.", pron: "İn konklujın, lörning forin lenguıcıs opıns meni dors in layf. Tenk yu for lisıning.", tr: "Sonuç olarak, yabancı dil öğrenmek hayatta birçok kapıyı açar. Dinlediğiniz için teşekkürler." }
+        { tag: "1. Tanışma", en: "Hello teacher. My name is Ömer Furkan. Today, I want to talk about learning foreign languages.", pron: "Helo tiçır. May neym iz Ömer Furkan. Tudey, ay vant tu tolk ebaut lörning forin lenguıcıs.", tr: "Merhaba hocam. Benim adım Ömer Furkan. Bugün yabancı dil öğrenmek hakkında konuşmak istiyorum." },
+        { tag: "2. İletişim", en: "First, learning a new language is very important for communication.", pron: "Först, lörning e niv lenguıc iz veri importınt for komünikeyşın.", tr: "İlk olarak, yeni bir dil öğrenmek iletişim için çok önemlidir." },
+        { tag: "2. İletişim", en: "We live in a global world. When we speak English, we can talk to people from different countries.", pron: "Vi liv in e globıl vörld. Ven vi spik İngliş, vi ken tolk tu pipl from difrınt kantris.", tr: "Küresel bir dünyada yaşıyoruz. İngilizce konuştuğumuzda farklı ülkelerden insanlarla konuşabiliriz." },
+        { tag: "2. İletişim", en: "We can make new friends on the internet or while traveling.", pron: "Vi ken meyk niv frends on dı internet or vayl trevıling.", tr: "İnternette veya seyahat ederken yeni arkadaşlar edinebiliriz." },
+        { tag: "3. Gelecek", en: "Second, a foreign language is great for our future. Many companies want workers who can speak English.", pron: "Sekınd, e forin lenguıc iz greyt for aur fyuçır. Meni kampınis vant vörkırs hu ken spik İngliş.", tr: "İkinci olarak, yabancı dil geleceğimiz için harikadır. Birçok şirket İngilizce konuşabilen çalışanlar ister." },
+        { tag: "3. Gelecek", en: "If we know a language, we can find a good job and earn more money. We can also study at good universities.", pron: "İf vi nov e lenguıc, vi ken faynd e gud cab end örn mor mani. Vi ken olso stadi et gud yünivörsitis.", tr: "Bir dil bilirsek iyi bir iş bulabilir ve daha çok para kazanabiliriz. Ayrıca iyi üniversitelerde okuyabiliriz." },
+        { tag: "4. Beyin & Oyun", en: "Finally, learning a language is good for our brain. It makes our memory stronger.", pron: "Faynıli, lörning e lenguıc iz gud for aur breyn. İt meyks aur memori strongır.", tr: "Son olarak, dil öğrenmek beynimiz için iyidir. Hafızamızı güçlendirir." },
+        { tag: "4. Beyin & Oyun", en: "Also, we can watch foreign movies, listen to music, and play video games easily.", pron: "Olso, vi ken voç forin muvis, lisın tu müzik, end pley vidyo geyms izili.", tr: "Ayrıca yabancı filmler izleyebilir, müzik dinleyebilir ve bilgisayar oyunlarını kolayca oynayabiliriz." },
+        { tag: "5. Kapanış", en: "In conclusion, learning foreign languages opens many doors in life. Thank you for listening.", pron: "İn konklujın, lörning forin lenguıcıs opıns meni dors in layf. Tenk yu for lisıning.", tr: "Sonuç olarak, yabancı dil öğrenmek hayatta birçok kapıyı açar. Dinlediğiniz için teşekkürler." }
     ];
 
     const container = document.getElementById('cardsContainer');
@@ -233,18 +259,9 @@
     let isBlurred = false;
     let isPlayingAll = false;
     let currentSelectedWord = "";
-    let currentGroup = "all";
-    let memorizedSet = new Set(JSON.parse(localStorage.getItem('omer_memorized') || '[]'));
+    let unlockedCount = parseInt(localStorage.getItem('omer_unlocked') || '1');
 
     speedRange.addEventListener('input', () => { speedVal.textContent = speedRange.value; });
-
-    function setGroup(grp, btn) {
-        currentGroup = grp;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
-        btn.classList.add('active-tab');
-        stopSpeech();
-        renderCards();
-    }
 
     function formatClickableWords(text) {
         return text.split(' ').map(word => {
@@ -253,46 +270,83 @@
         }).join(' ');
     }
 
-    function toggleMemorized(index) {
-        if (memorizedSet.has(index)) memorizedSet.delete(index);
-        else memorizedSet.add(index);
-        localStorage.setItem('omer_memorized', JSON.stringify([...memorizedSet]));
-        updateProgress();
+    function toggleStep(index) {
+        if (index + 1 === unlockedCount && unlockedCount < sentences.length) {
+            unlockedCount++;
+        } else if (index + 1 < unlockedCount) {
+            unlockedCount = index + 1;
+        } else if (index + 1 === sentences.length && unlockedCount === sentences.length) {
+            unlockedCount = sentences.length + 1;
+        } else if (unlockedCount > sentences.length) {
+            unlockedCount = sentences.length;
+        }
+        localStorage.setItem('omer_unlocked', unlockedCount);
         renderCards();
     }
 
+    function resetProgress() {
+        unlockedCount = 1;
+        localStorage.setItem('omer_unlocked', 1);
+        stopSpeech();
+        renderCards();
+    }
+
+    function togglePocket() {
+        const modal = document.getElementById('pocketModal');
+        modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+    }
     function updateProgress() {
-        const count = memorizedSet.size;
-        document.getElementById('progressText').textContent = `${count} / ${sentences.length} Cümle`;
-        document.getElementById('progressBar').style.width = `${(count / sentences.length) * 100}%`;
+        const done = Math.min(unlockedCount - 1, sentences.length);
+        document.getElementById('progressText').textContent = `${done} / ${sentences.length} Cümle Tamamlandı`;
+        document.getElementById('progressBar').style.width = `${(done / sentences.length) * 100}%`;
     }
 
     function renderCards() {
         container.innerHTML = '';
-        sentences.forEach((item, index) => {
-            if (currentGroup !== 'all' && item.group !== currentGroup) return;
-            const isMem = memorizedSet.has(index);
+        const showLimit = Math.min(unlockedCount, sentences.length);
+
+        for (let index = 0; index < showLimit; index++) {
+            const item = sentences[index];
+            const isMem = (index + 1) < unlockedCount;
             const card = document.createElement('div');
             card.className = `card ${isMem ? 'memorized' : ''}`;
             card.id = `card-${index}`;
+
+            const chainBtnHTML = index > 0
+                ? `<button class="chain-btn" onclick="playUpTo(${index})">🔁 1'den ${index + 1}'e Kadar Oku</button>`
+                : '';
+
             card.innerHTML = `
                 <div class="card-top">
-                    <span class="badge">${item.tag}</span>
+                    <span class="badge">Cümle ${index + 1} • ${item.tag}</span>
                     <label class="check-label">
-                        <input type="checkbox" ${isMem ? 'checked' : ''} onchange="toggleMemorized(${index})">
-                        ${isMem ? '✅ Ezberlendi' : 'Ezberledim'}
+                        <input type="checkbox" ${isMem ? 'checked' : ''} onchange="toggleStep(${index})">
+                        ${isMem ? '✅ Ezberlendi' : 'Ezberledim (Sonrakini Aç)'}
                     </label>
                 </div>
-                <div class="en-text ${isBlurred ? 'blurred' : ''}">${index + 1}. ${formatClickableWords(item.en)}</div>
+                <div class="en-text ${isBlurred ? 'blurred' : ''}">${formatClickableWords(item.en)}</div>
                 <div class="tr-pron ${isBlurred ? 'blurred' : ''}">🗣️ ${item.pron}</div>
                 <div class="tr-mean">🇹🇷 ${item.tr}</div>
                 <div class="card-actions">
                     <button onclick="speakText(${index}, false)">🔊 Dinle</button>
                     <button class="btn-slow" onclick="speakText(${index}, true)">🐢 Çok Yavaş</button>
+                    ${chainBtnHTML}
                 </div>
             `;
             container.appendChild(card);
-        });
+        }
+
+        const hint = document.getElementById('lockedHint');
+        if (unlockedCount <= sentences.length) {
+            const remaining = sentences.length - showLimit;
+            hint.style.display = 'block';
+            hint.innerHTML = remaining > 0
+                ? `🔒 Sırada <strong>${remaining} cümle</strong> daha var. Yukarıdaki cümleyi ezberleyince <strong>"Ezberledim"</strong> kutusuna tıkla!`
+                : `🎯 Son cümdesin! Bunu da ezberleyip işaretlediğinde tüm metin tamamlanacak.`;
+        } else {
+            hint.innerHTML = `🎉 <strong>Tebrikler Ömer Furkan!</strong> Tüm cümleleri tamamladın. Şimdi <strong>"Ezber Testi (Gizle)"</strong> butonuna basıp kendini dene!`;
+        }
+        updateProgress();
     }
 
     function selectWord(el, cleanWord, rawWord) {
@@ -333,20 +387,18 @@
         window.speechSynthesis.speak(u);
     }
 
-    function playGroup() {
-        const list = sentences.map((s, i) => ({ ...s, idx: i })).filter(s => currentGroup === 'all' || s.group === currentGroup);
-        playSequence(list, 0);
-    }
+    function playUpTo(maxIndex) { playSequence(0, maxIndex); }
+    function playUnlocked() { playSequence(0, Math.min(unlockedCount, sentences.length) - 1); }
 
-    function playSequence(list, pos) {
-        if (pos >= list.length) { isPlayingAll = false; removeHighlights(); return; }
+    function playSequence(current, maxIndex) {
+        if (current > maxIndex) { isPlayingAll = false; removeHighlights(); return; }
         isPlayingAll = true;
         window.speechSynthesis.cancel();
-        highlightCard(list[pos].idx);
-        const u = new SpeechSynthesisUtterance(list[pos].en);
+        highlightCard(current);
+        const u = new SpeechSynthesisUtterance(sentences[current].en);
         u.lang = 'en-US';
         u.rate = parseFloat(speedRange.value);
-        u.onend = () => { if (isPlayingAll) setTimeout(() => playSequence(list, pos + 1), 600); };
+        u.onend = () => { if (isPlayingAll) setTimeout(() => playSequence(current + 1, maxIndex), 600); };
         window.speechSynthesis.speak(u);
     }
 
@@ -365,9 +417,9 @@
         btn.textContent = isBlurred ? '👁️ Metni ve Okunuşu Göster' : '👁️ Ezber Testi (Gizle)';
     }
 
-    updateProgress();
     renderCards();
 </script>
 </body>
 </html>
+
 
