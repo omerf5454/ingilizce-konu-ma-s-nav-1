@@ -283,11 +283,11 @@
 
     function removeHighlights() { document.querySelectorAll('.card').forEach(c => c.classList.remove('active')); }
 
-    function toggleBlur() {
+        function toggleBlur() {
         isBlurred = !isBlurred;
         const btn = document.getElementById('blurBtn');
-        document.querySelectorAll('.en-text').forEach(el => el.classList.toggle('blurred', isBlurred));
-        btn.textContent = isBlurred ? '👁️ İngilizceyi Göster' : '👁️ İngilizceyi Gizle';
+        document.querySelectorAll('.en-text, .tr-pron').forEach(el => el.classList.toggle('blurred', isBlurred));
+        btn.textContent = isBlurred ? '👁️ Metni ve Okunuşu Göster' : '👁️ Ezber Testi (Gizle)';
     }
 
     renderCards();
